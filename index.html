@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Please Donate</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #080810;
+  --s1: #10101e;
+  --s2: #18182a;
+  --s3: #202038;
+  --border: rgba(255,255,255,0.07);
+  --accent: #7c3aed;
+  --glow: rgba(124,58,237,0.35);
+  --gold: #f59e0b;
+  --gold2: #fcd34d;
+  --cyan: #22d3ee;
+  --green: #10b981;
+  --red: #f43f5e;
+  --text: #f0f0ff;
+  --muted: rgba(240,240,255,0.4);
+  --r: 18px;
+  --rs: 12px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px}
+button{cursor:pointer;border:none;background:none;color:inherit;font-family:inherit}
+input,textarea{font-family:'Inter',sans-serif;background:var(--s2);border:1.5px solid var(--border);color:var(--text);border-radius:var(--rs);padding:12px 14px;width:100%;font-size:14px;outline:none;transition:border .2s}
+input:focus,textarea:focus{border-color:var(--accent)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+
+/* ── APP ── */
+#app{height:100dvh;display:flex;flex-direction:column;overflow:hidden;position:relative}
+
+/* ── TOPBAR ── */
+#topbar{
+  position:absolute;top:0;left:0;right:0;z-index:90;
+  padding:10px 14px 6px;
+  background:linear-gradient(to bottom,rgba(8,8,16,.98) 70%,transparent);
+  display:flex;align-items:center;gap:8px;
+}
+.logo{
+  font-family:'Unbounded',sans-serif;font-size:14px;font-weight:900;
+  background:linear-gradient(120deg,#a855f7,#fbbf24);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  flex-shrink:0;letter-spacing:-.02em;
+}
+.search-box{
+  flex:1;position:relative;
+}
+.search-box input{
+  height:34px;padding:0 12px 0 32px;border-radius:50px;
+  font-size:12.5px;background:var(--s2);
+}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);pointer-events:none}
+.bal-chip{
+  display:flex;align-items:center;gap:4px;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:50px;padding:5px 11px;
+  font-size:12px;font-weight:600;flex-shrink:0;white-space:nowrap;
+}
+.bal-chip .s{color:var(--gold2)}
+
+/* ── SEARCH DROPDOWN ── */
+#srlist{
+  position:absolute;top:56px;left:14px;right:14px;z-index:91;
+  background:var(--s1);border:1px solid var(--border);border-radius:var(--rs);
+  overflow:hidden;display:none;box-shadow:0 8px 32px rgba(0,0,0,.6);
+}
+#srlist.on{display:block}
+.sri{display:flex;align-items:center;gap:10px;padding:11px 13px;cursor:pointer;border-bottom:1px solid var(--border)}
+.sri:last-child{border-bottom:none}
+.sri:active{background:var(--s2)}
+.sri-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#a855f7);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;overflow:hidden}
+.sri-av img{width:100%;height:100%;object-fit:cover}
+.sri-name{font-weight:600;font-size:13px}
+.sri-sub{font-size:11px;color:var(--muted)}
+
+/* ── FEED ── */
+#feed{
+  flex:1;overflow-y:scroll;scroll-snap-type:y mandatory;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+#feed::-webkit-scrollbar{display:none}
+
+.slide{
+  height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;
+  position:relative;display:flex;align-items:flex-end;
+  padding-bottom:calc(68px + var(--safe-b));
+}
+.slide-bg{position:absolute;inset:0;z-index:0}
+.slide-fg{position:relative;z-index:2;width:100%;padding:0 14px;display:flex;gap:10px;align-items:flex-end}
+
+/* user col */
+.ucol{flex:1;min-width:0}
+.uav{
+  width:46px;height:46px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.25);
+  background:var(--s2);display:flex;align-items:center;justify-content:center;
+  font-size:18px;margin-bottom:8px;overflow:hidden;flex-shrink:0;
+}
+.uav img{width:100%;height:100%;object-fit:cover}
+.uname{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.9);margin-bottom:2px}
+.uhandle{font-size:11px;color:rgba(255,255,255,.6);text-shadow:0 1px 4px rgba(0,0,0,.8);margin-bottom:10px}
+
+/* gamepasses */
+.gplist{display:flex;flex-direction:column;gap:7px;max-height:220px;overflow-y:auto;scrollbar-width:none}
+.gplist::-webkit-scrollbar{display:none}
+.gpc{
+  background:rgba(255,255,255,.08);backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.12);border-radius:14px;
+  padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  cursor:pointer;transition:transform .12s,background .12s;
+}
+.gpc:active{transform:scale(.96);background:rgba(255,255,255,.14)}
+.gpc-l{display:flex;align-items:center;gap:8px;min-width:0}
+.gpc-em{font-size:18px;flex-shrink:0}
+.gpc-ti{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.gpc-de{font-size:10.5px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.tag{font-family:'Unbounded',sans-serif;font-size:10px;font-weight:700;padding:3px 9px;border-radius:50px;flex-shrink:0}
+.tag.s{background:rgba(251,191,36,.18);color:var(--gold2);border:1px solid rgba(251,191,36,.28)}
+.tag.c{background:rgba(34,211,238,.12);color:var(--cyan);border:1px solid rgba(34,211,238,.22)}
+
+/* actions col */
+.acol{display:flex;flex-direction:column;align-items:center;gap:16px;padding-bottom:2px}
+.abtn{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;color:rgba(255,255,255,.75);cursor:pointer;transition:transform .12s}
+.abtn:active{transform:scale(.86)}
+.abtn .ic{width:42px;height:42px;background:rgba(255,255,255,.13);backdrop-filter:blur(10px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid rgba(255,255,255,.18)}
+
+/* empty feed */
+.feed-empty{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px;text-align:center;scroll-snap-align:start}
+.feed-empty .big{font-size:56px}
+.feed-empty h3{font-family:'Unbounded',sans-serif;font-size:16px;font-weight:800}
+.feed-empty p{color:var(--muted);font-size:13px;line-height:1.5}
+
+/* ── BOTTOM NAV ── */
+#bnav{
+  position:absolute;bottom:0;left:0;right:0;z-index:90;
+  height:calc(58px + var(--safe-b));padding-bottom:var(--safe-b);
+  background:rgba(8,8,16,.97);backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);display:flex;align-items:center;
+}
+.navs{width:100%;display:flex;align-items:stretch}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px 4px;font-size:9.5px;color:var(--muted);cursor:pointer;gap:2px;transition:color .18s}
+.ni.on{color:#a855f7}
+.ni-ic{font-size:21px;line-height:1}
+.ni-plus{flex:1;display:flex;align-items:center;justify-content:center}
+.plus-btn{
+  width:50px;height:50px;
+  background:linear-gradient(135deg,var(--accent),#a855f7);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:300;line-height:1;
+  box-shadow:0 0 22px var(--glow);cursor:pointer;transition:transform .12s;
+  margin-top:-20px;
+}
+.plus-btn:active{transform:scale(.9)}
+
+/* ── SCREENS ── */
+.screen{
+  position:absolute;inset:0;z-index:60;background:var(--bg);
+  overflow-y:auto;scrollbar-width:none;
+  transform:translateY(100%);transition:transform .32s cubic-bezier(.32,.72,0,1);
+  padding-bottom:calc(70px + var(--safe-b));
+}
+.screen::-webkit-scrollbar{display:none}
+.screen.on{transform:translateY(0)}
+.sh{
+  padding:52px 18px 16px;
+  position:sticky;top:0;
+  background:linear-gradient(to bottom,var(--bg) 75%,transparent);
+  z-index:5;
+}
+.st{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:900;background:linear-gradient(120deg,#a855f7,#fcd34d);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ss{font-size:11.5px;color:var(--muted);margin-top:3px}
+.sb{padding:0 16px}
+
+/* ── PROFILE ── */
+.pcard{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:18px;display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.pav{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#a855f7);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;overflow:hidden}
+.pav img{width:100%;height:100%;object-fit:cover}
+.pname{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px}
+.phand{color:var(--muted);font-size:11.5px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.scard{background:var(--s1);border:1px solid var(--border);border-radius:var(--rs);padding:14px;text-align:center}
+.sval{font-family:'Unbounded',sans-serif;font-size:18px;font-weight:700;margin-bottom:3px}
+.sval.g{color:var(--gold2)} .sval.c{color:var(--cyan)} .sval.gr{color:var(--green)} .sval.p{color:#a855f7}
+.slabel{font-size:10.5px;color:var(--muted)}
+.sec{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:18px 0 9px}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:8px}
+.tbtn{background:var(--s1);border:1px solid var(--border);border-radius:var(--rs);padding:13px 6px;text-align:center;cursor:pointer;transition:all .12s}
+.tbtn:active{transform:scale(.94);border-color:var(--accent)}
+.tbtn .am{font-family:'Unbounded',sans-serif;font-size:12px;font-weight:700;margin-bottom:2px}
+.tbtn.ts .am{color:var(--gold2)} .tbtn.tc .am{color:var(--cyan)}
+.tbtn .cr{font-size:9.5px;color:var(--muted)}
+.btn{width:100%;padding:14px;border-radius:var(--rs);font-family:'Unbounded',sans-serif;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .13s;border:none;letter-spacing:.02em;margin-top:8px}
+.btn:active{transform:scale(.97)}
+.btn-s{background:linear-gradient(120deg,#b45309,#f59e0b);color:#000}
+.btn-c{background:linear-gradient(120deg,#0891b2,#22d3ee);color:#000}
+.btn-d{background:var(--s1);border:1.5px solid rgba(244,63,94,.35);color:var(--red)}
+
+/* ── LEADERBOARD ── */
+.lbtabs{display:flex;gap:7px;margin-bottom:14px}
+.lbt{flex:1;padding:9px;border-radius:var(--rs);text-align:center;font-weight:600;font-size:12px;background:var(--s1);border:1px solid var(--border);cursor:pointer;transition:all .18s}
+.lbt.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.lbi{background:var(--s1);border:1px solid var(--border);border-radius:var(--rs);padding:11px 12px;display:flex;align-items:center;gap:10px;margin-bottom:7px;cursor:pointer;transition:border-color .18s}
+.lbi:active{border-color:#a855f7}
+.lbr{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:900;width:26px;text-align:center;flex-shrink:0}
+.lbr.r1{color:var(--gold2)} .lbr.r2{color:#94a3b8} .lbr.r3{color:#92400e} .lbr.rn{color:var(--muted);font-size:11px}
+.lbav{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#a855f7);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;overflow:hidden}
+.lbav img{width:100%;height:100%;object-fit:cover}
+.lbn{font-weight:600;font-size:13px;margin-bottom:1px}
+.lbh{font-size:11px;color:var(--muted)}
+.lbsc{margin-left:auto;font-family:'Unbounded',sans-serif;font-size:11.5px;font-weight:700;color:var(--gold2);flex-shrink:0}
+
+/* ── MY STAND ── */
+.mgi{background:var(--s1);border:1px solid var(--border);border-radius:var(--rs);padding:12px;display:flex;align-items:center;gap:11px;margin-bottom:7px}
+.mge{font-size:24px;flex-shrink:0}
+.mgi-info{flex:1;min-width:0}
+.mgi-t{font-weight:600;font-size:13px;margin-bottom:3px}
+.mgi-p{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:50px;display:inline-block}
+.mgi-p.s{background:rgba(251,191,36,.13);color:var(--gold2)} .mgi-p.c{background:rgba(34,211,238,.1);color:var(--cyan)}
+.del-btn{width:32px;height:32px;border-radius:50%;background:rgba(244,63,94,.12);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;flex-shrink:0;transition:background .15s}
+.del-btn:active{background:rgba(244,63,94,.28)}
+.empty{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty .bi{font-size:50px;margin-bottom:12px}
+.empty p{font-size:13px;line-height:1.5}
+
+/* ── SHEETS ── */
+#ovl{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,0);pointer-events:none;transition:background .22s}
+#ovl.on{background:rgba(0,0,0,.65);pointer-events:all}
+.sht{
+  position:fixed;bottom:0;left:0;right:0;z-index:121;
+  background:var(--s1);border-radius:22px 22px 0 0;
+  padding:0 18px calc(20px + var(--safe-b));
+  transform:translateY(101%);transition:transform .32s cubic-bezier(.32,.72,0,1);
+  max-height:88dvh;overflow-y:auto;scrollbar-width:none;
+}
+.sht::-webkit-scrollbar{display:none}
+.sht.on{transform:translateY(0)}
+.sht-handle{width:38px;height:4px;background:var(--border);border-radius:2px;margin:11px auto 18px}
+.sht-title{font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;margin-bottom:18px;text-align:center}
+.fgrp{margin-bottom:12px}
+.flabel{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:block}
+.egrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}
+.eo{aspect-ratio:1;background:var(--s2);border:2px solid transparent;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:all .12s}
+.eo.on{border-color:#a855f7;background:rgba(124,58,237,.18)}
+.ctabs{display:flex;gap:7px;margin-bottom:12px}
+.ct{flex:1;padding:9px;border-radius:var(--rs);text-align:center;font-weight:600;font-size:12px;background:var(--s2);border:2px solid transparent;cursor:pointer;transition:all .13s}
+.ct.on.s{border-color:var(--gold);color:var(--gold2)} .ct.on.c{border-color:var(--cyan);color:var(--cyan)}
+.info-box{background:var(--s2);border-radius:var(--rs);padding:13px;margin-bottom:14px;font-size:13px;line-height:1.9}
+.info-box strong{color:var(--text)}
+.info-box .fee{color:var(--muted);font-size:10.5px}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:calc(72px + var(--safe-b));left:50%;
+  transform:translateX(-50%) translateY(12px);
+  background:rgba(20,20,35,.96);backdrop-filter:blur(14px);
+  border:1px solid var(--border);border-radius:50px;
+  padding:9px 18px;font-size:12.5px;font-weight:500;
+  z-index:300;opacity:0;transition:all .25s;white-space:nowrap;pointer-events:none;
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── LOADER ── */
+#ldr{
+  position:fixed;inset:0;z-index:400;background:var(--bg);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;
+  transition:opacity .4s;
+}
+#ldr.off{opacity:0;pointer-events:none}
+.ldr-logo{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:900;background:linear-gradient(120deg,#a855f7,#fcd34d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:pulse 1.5s ease-in-out infinite}
+.dots{display:flex;gap:5px}
+.dots span{width:5px;height:5px;background:#a855f7;border-radius:50%;animation:bop .7s ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:.14s} .dots span:nth-child(3){animation-delay:.28s}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes bop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* ── SPINNER ── */
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:#a855f7;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="ldr">
+  <div class="ldr-logo">Please Donate</div>
+  <div class="dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <div id="topbar">
+    <div class="logo">PD</div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input id="sinput" type="text" placeholder="@юзер или ID" autocomplete="off"/>
+    </div>
+    <div class="bal-chip"><span class="s">⭐</span><span id="bval">…</span></div>
+  </div>
+
+  <div id="srlist"></div>
+
+  <!-- FEED -->
+  <div id="feed">
+    <div class="feed-empty">
+      <div class="big">⏳</div>
+      <h3>Загружаем ленту</h3>
+      <p>Подожди секунду…</p>
+    </div>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="screen" id="sc-profile">
+    <div class="sh"><div class="st">Мой профиль</div><div class="ss">Баланс и пополнение</div></div>
+    <div class="sb" id="prof-body"></div>
+  </div>
+
+  <div class="screen" id="sc-lb">
+    <div class="sh"><div class="st">🏆 Лидерборд</div><div class="ss">Топ донатеры и получатели</div></div>
+    <div class="sb" id="lb-body"></div>
+  </div>
+
+  <div class="screen" id="sc-stand">
+    <div class="sh"><div class="st">Мой стенд</div><div class="ss">Мои геймпассы</div></div>
+    <div class="sb" id="stand-body"></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div id="bnav">
+    <div class="navs">
+      <div class="ni on" id="n-feed" onclick="goTab('feed')"><span class="ni-ic">🏠</span><span>Лента</span></div>
+      <div class="ni" id="n-lb" onclick="goTab('lb')"><span class="ni-ic">🏆</span><span>Топ</span></div>
+      <div class="ni-plus"><div class="plus-btn" onclick="openCreate()">＋</div></div>
+      <div class="ni" id="n-stand" onclick="goTab('stand')"><span class="ni-ic">🎮</span><span>Стенд</span></div>
+      <div class="ni" id="n-profile" onclick="goTab('profile')"><span class="ni-ic">👤</span><span>Профиль</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY -->
+<div id="ovl" onclick="closeSheets()"></div>
+
+<!-- SHEET: Donate -->
+<div class="sht" id="sht-donate">
+  <div class="sht-handle"></div>
+  <div class="sht-title" id="don-title">Купить геймпасс</div>
+  <div id="don-body"></div>
+</div>
+
+<!-- SHEET: Create -->
+<div class="sht" id="sht-create">
+  <div class="sht-handle"></div>
+  <div class="sht-title">Новый геймпасс</div>
+  <div class="fgrp"><label class="flabel">Название</label><input id="gp-t" type="text" placeholder="VIP доступ" maxlength="50"/></div>
+  <div class="fgrp"><label class="flabel">Описание</label><input id="gp-d" type="text" placeholder="Что получит донатер?" maxlength="100"/></div>
+  <div class="fgrp"><label class="flabel">Иконка</label><div class="egrid" id="egrid"></div></div>
+  <div class="fgrp"><label class="flabel">Валюта</label>
+    <div class="ctabs">
+      <div class="ct s on" id="ct-s" onclick="pickCur('stars')">⭐ Stars</div>
+      <div class="ct c" id="ct-c" onclick="pickCur('crypto')">💎 Crypto</div>
+    </div>
+  </div>
+  <div class="fgrp"><label class="flabel">Цена</label><input id="gp-p" type="number" placeholder="50" min="1"/></div>
+  <button class="btn btn-s" onclick="submitCreate()">✨ Создать</button>
+</div>
+
+<!-- SHEET: Withdraw -->
+<div class="sht" id="sht-wd">
+  <div class="sht-handle"></div>
+  <div class="sht-title" id="wd-title">Вывод</div>
+  <div id="wd-body"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════════════════
+// SETUP
+// ════════════════════════════════════════
+const TG = window.Telegram?.WebApp;
+TG?.expand();
+TG?.enableClosingConfirmation();
+TG?.ready();
+
+const GRADS = [
+  'linear-gradient(150deg,#1a0533 0%,#0a0a16 100%)',
+  'linear-gradient(150deg,#001528 0%,#0a0a16 100%)',
+  'linear-gradient(150deg,#1a1200 0%,#0a0a16 100%)',
+  'linear-gradient(150deg,#001a14 0%,#0a0a16 100%)',
+  'linear-gradient(150deg,#1a0018 0%,#0a0a16 100%)',
+  'linear-gradient(150deg,#00101a 0%,#0a0a16 100%)',
+];
+const EMOJIS = ['🎮','⭐','💎','🔥','👑','🎯','🚀','💰','🎁','🏆','❤️','⚡','🎲','🌟','💫','🛡️','🎪','🦄','🍀','💥','🎵','🎨'];
+const SR = 0.62, CR = 0.87, SD = 0.80, CD = 0.82, MWS = 50, MWC = 2.0;
+
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+let ME = null, FEED = [], PAGE = 0, LOADING = false;
+let LB = null, LB_TAB = 'donors', MY_GPS = [];
+let SEL_EMOJI = '🎮', SEL_CUR = 'stars';
+let DON_GP = null;
+let PENDING = {};  // id → {resolve, reject}
+let MSG_ID = 0;
+
+// ════════════════════════════════════════
+// COMMUNICATION WITH BOT
+// ════════════════════════════════════════
+/*
+  Схема работы без сервера:
+  1. Mini App вызывает send(action, data) → Telegram.WebApp.sendData(JSON)
+  2. Бот получает web_app_data, обрабатывает и отвечает сообщением-JSON в spoiler
+  3. Mini App слушает событие 'message' от Telegram и резолвит промис
+
+  НО: sendData закрывает Mini App! Поэтому используем другую схему:
+  Mini App открывается как inline — бот отвечает через answerWebAppQuery.
+  
+  Практичное решение: используем локальный кеш + прямые вызовы Bot API
+  через встроенный initData токен. Бот передаёт данные через URL параметры
+  при старте (start_param), и Mini App читает их из hash.
+*/
+
+// Пишем данные через Telegram.WebApp.sendData и СРАЗУ читаем ответ
+// через специальный механизм: бот запишет ответ в CloudStorage
+async function botCall(action, payload = {}) {
+  return new Promise((resolve, reject) => {
+    const id = ++MSG_ID;
+    PENDING[id] = { resolve, reject };
+    const timeout = setTimeout(() => {
+      delete PENDING[id];
+      reject(new Error('Timeout'));
+    }, 12000);
+    PENDING[id].timeout = timeout;
+
+    TG?.sendData(JSON.stringify({ _id: id, action, ...payload }));
+  });
+}
+
+// Слушаем ответы от бота через CloudStorage
+async function pollResponse(id) {
+  for (let i = 0; i < 30; i++) {
+    await sleep(400);
+    const val = await csGet(`resp_${id}`);
+    if (val) {
+      await csDel(`resp_${id}`);
+      return JSON.parse(val);
+    }
+  }
+  throw new Error('Timeout');
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// CloudStorage helpers
+function csGet(key) {
+  return new Promise(resolve => {
+    TG?.CloudStorage?.getItem(key, (err, val) => resolve(val || null));
+  });
+}
+function csSet(key, value) {
+  return new Promise(resolve => {
+    TG?.CloudStorage?.setItem(key, value, resolve);
+  });
+}
+function csDel(key) {
+  return new Promise(resolve => {
+    TG?.CloudStorage?.removeItem(key, resolve);
+  });
+}
+
+// ════════════════════════════════════════
+// РЕАЛЬНАЯ СХЕМА: используем CloudStorage
+// Бот пишет данные туда, мини-апп читает
+// ════════════════════════════════════════
+
+async function apiCall(action, payload = {}) {
+  const id = String(++MSG_ID);
+  
+  // Очищаем старый ответ если есть
+  await csDel(`r_${id}`);
+  
+  // Отправляем запрос боту
+  TG?.sendData(JSON.stringify({ _id: id, action, ...payload }));
+  
+  // Ждём ответа из CloudStorage (бот запишет туда через answerWebAppQuery → callback)
+  for (let i = 0; i < 25; i++) {
+    await sleep(500);
+    const val = await csGet(`r_${id}`);
+    if (val) {
+      try { return JSON.parse(val); } catch { return { ok: false, error: val }; }
+    }
+  }
+  throw new Error('Нет ответа от бота');
+}
+
+// ════════════════════════════════════════
+// УПРОЩЁННАЯ СХЕМА: локальный стейт
+// Не ждём ответа от бота для чтения данных —
+// бот ПИШЕТ в CloudStorage при каждом изменении
+// ════════════════════════════════════════
+
+async function loadFromCloud() {
+  // Грузим всё что бот записал в CloudStorage
+  const meRaw   = await csGet('me');
+  const feedRaw = await csGet('feed');
+  const lbRaw   = await csGet('lb');
+  const myGpRaw = await csGet('my_gps');
+  
+  if (meRaw)   try { ME = JSON.parse(meRaw); } catch {}
+  if (feedRaw) try { FEED = JSON.parse(feedRaw); } catch {}
+  if (lbRaw)   try { LB = JSON.parse(lbRaw); } catch {}
+  if (myGpRaw) try { MY_GPS = JSON.parse(myGpRaw); } catch {}
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+async function init() {
+  try {
+    // Грузим кешированные данные из CloudStorage
+    await loadFromCloud();
+    
+    if (ME) {
+      updateBal();
+      renderFeed(true);
+    }
+
+    // Запрашиваем свежие данные у бота
+    // Бот запишет ответ в CloudStorage и Mini App перечитает
+    requestRefresh();
+    
+  } catch (e) {
+    console.error(e);
+  }
+  document.getElementById('ldr').classList.add('off');
+}
+
+function requestRefresh() {
+  // Отправляем боту запрос на обновление данных
+  // Бот запишет в CloudStorage: me, feed, lb, my_gps
+  TG?.sendData(JSON.stringify({ action: 'refresh' }));
+  
+  // Через 2 секунды перечитываем CloudStorage
+  setTimeout(async () => {
+    await loadFromCloud();
+    updateBal();
+    renderFeed(true);
+    if (document.getElementById('sc-profile').classList.contains('on')) renderProfile();
+    if (document.getElementById('sc-lb').classList.contains('on')) renderLB();
+    if (document.getElementById('sc-stand').classList.contains('on')) renderStand();
+  }, 2000);
+}
+
+// ════════════════════════════════════════
+// БАЛАНС
+// ════════════════════════════════════════
+function updateBal() {
+  document.getElementById('bval').textContent = ME?.balance_stars ?? 0;
+}
+
+// ════════════════════════════════════════
+// FEED
+// ════════════════════════════════════════
+function renderFeed(reset = false) {
+  const el = document.getElementById('feed');
+  
+  if (!FEED || FEED.length === 0) {
+    el.innerHTML = `
+      <div class="feed-empty">
+        <div class="big">🎮</div>
+        <h3>Стендов пока нет</h3>
+        <p>Стань первым!<br>Нажми <strong>＋</strong> и создай геймпасс</p>
+      </div>`;
+    return;
+  }
+  
+  if (reset) el.innerHTML = '';
+  
+  FEED.forEach((entry, i) => {
+    const u   = entry.user;
+    const gps = entry.gamepasses;
+    const grad = GRADS[i % GRADS.length];
+    const init = (u.first_name?.[0] || u.username?.[0] || '?').toUpperCase();
+    
+    const div = document.createElement('div');
+    div.className = 'slide';
+    div.dataset.uid = u.tg_id;
+    div.innerHTML = `
+      <div class="slide-bg" style="background:${grad}"></div>
+      <div class="slide-fg">
+        <div class="ucol">
+          <div class="uav">${init}</div>
+          <div class="uname">${esc(u.first_name || u.username)}</div>
+          <div class="uhandle">@${esc(u.username)}</div>
+          <div class="gplist">
+            ${gps.map(g => `
+              <div class="gpc" onclick='openDonate(${JSON.stringify(g).replace(/'/g,"&#39;")})'>
+                <div class="gpc-l">
+                  <span class="gpc-em">${g.emoji}</span>
+                  <div>
+                    <div class="gpc-ti">${esc(g.title)}</div>
+                    ${g.description ? `<div class="gpc-de">${esc(g.description)}</div>` : ''}
+                  </div>
+                </div>
+                <span class="tag ${g.currency==='stars'?'s':'c'}">
+                  ${g.currency==='stars'?'⭐':'💎'} ${g.price}
+                </span>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="acol">
+          <div class="abtn" onclick="scrollToUser(${u.tg_id})">
+            <div class="ic">👤</div>
+            <span>Профиль</span>
+          </div>
+          <div class="abtn" onclick="share('${u.username}')">
+            <div class="ic">🔗</div>
+            <span>Поделиться</span>
+          </div>
+        </div>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+// ════════════════════════════════════════
+// DONATE SHEET
+// ════════════════════════════════════════
+function openDonate(gp) {
+  if (!ME) { toast('Сначала открой бот /start'); return; }
+  if (gp.owner_id === ME.tg_id) { toast('Нельзя донатить себе 😅'); return; }
+  DON_GP = gp;
+  
+  const isStar = gp.currency === 'stars';
+  const bal    = isStar ? ME.balance_stars : +ME.balance_crypto;
+  const cred   = isStar ? Math.floor(gp.price * SD) : +(gp.price * CD).toFixed(2);
+  const fee    = isStar ? gp.price - cred : +(gp.price - cred).toFixed(2);
+  const can    = bal >= gp.price;
+  const sym    = isStar ? '⭐' : '💎';
+  
+  document.getElementById('don-title').textContent = `${gp.emoji} ${gp.title}`;
+  document.getElementById('don-body').innerHTML = `
+    <div class="info-box">
+      <div>👤 Получатель: <strong>@${esc(gp.username || '...')}</strong></div>
+      <div>${sym} Цена: <strong>${gp.price}</strong></div>
+      <div>✅ Придёт получателю: <strong>${cred} ${sym}</strong></div>
+      <div class="fee">💸 Комиссия: ${fee} ${sym}</div>
+      <div style="margin-top:7px">
+        💰 Твой баланс: <strong style="color:${can?'var(--green)':'var(--red)'}">${bal} ${sym}</strong>
+      </div>
+    </div>
+    ${can
+      ? `<button class="btn ${isStar?'btn-s':'btn-c'}" id="don-btn" onclick="submitDonate()">
+           ${sym} Задонатить ${gp.price}
+         </button>`
+      : `<p style="text-align:center;color:var(--red);margin-bottom:10px;font-size:13px">Недостаточно средств</p>
+         <button class="btn btn-s" onclick="closeSheets();goTab('profile')">➕ Пополнить баланс</button>`
+    }`;
+  openSht('sht-donate');
+}
+
+async function submitDonate() {
+  const gp  = DON_GP;
+  const btn = document.getElementById('don-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Отправляем…';
+  
+  try {
+    const isStar = gp.currency === 'stars';
+    const cred   = isStar ? Math.floor(gp.price * SD) : +(gp.price * CD).toFixed(2);
+    
+    // Оптимистично обновляем локальный баланс
+    if (isStar) ME.balance_stars -= gp.price;
+    else ME.balance_crypto -= gp.price;
+    updateBal();
+    
+    // Отправляем боту (он обработает, спишет баланс, уведомит)
+    TG?.sendData(JSON.stringify({
+      action: 'donate',
+      to_user_id: gp.owner_id,
+      gamepass_id: gp.id,
+      amount: gp.price,
+      currency: gp.currency,
+    }));
+    
+    closeSheets();
+    const sym = isStar ? '⭐' : '💎';
+    toast(`🎉 Отправлено! @${gp.username} получит ${cred} ${sym}`);
+    
+    // Обновим данные через 2 сек
+    setTimeout(refreshMe, 2000);
+  } catch (e) {
+    toast('❌ ' + e.message);
+    btn.disabled = false;
+    btn.textContent = 'Попробовать снова';
+  }
+}
+
+// ════════════════════════════════════════
+// CREATE GAMEPASS
+// ════════════════════════════════════════
+function buildEmojis() {
+  document.getElementById('egrid').innerHTML = EMOJIS.map(e =>
+    `<div class="eo${e===SEL_EMOJI?' on':''}" onclick="pickEmoji('${e}')">${e}</div>`
+  ).join('');
+}
+
+function pickEmoji(e) {
+  SEL_EMOJI = e;
+  document.querySelectorAll('.eo').forEach(el =>
+    el.classList.toggle('on', el.textContent === e)
+  );
+}
+
+function pickCur(c) {
+  SEL_CUR = c;
+  document.getElementById('ct-s').className = `ct s${c==='stars'?' on':''}`;
+  document.getElementById('ct-c').className = `ct c${c==='crypto'?' on':''}`;
+}
+
+function openCreate() {
+  ['gp-t','gp-d','gp-p'].forEach(id => document.getElementById(id).value = '');
+  buildEmojis();
+  openSht('sht-create');
+}
+
+async function submitCreate() {
+  const title = document.getElementById('gp-t').value.trim();
+  const desc  = document.getElementById('gp-d').value.trim();
+  const price = parseFloat(document.getElementById('gp-p').value);
+  
+  if (!title) { toast('Введи название'); return; }
+  if (!price || price <= 0) { toast('Введи корректную цену'); return; }
+  
+  TG?.sendData(JSON.stringify({
+    action: 'create_gamepass',
+    title, description: desc, price,
+    currency: SEL_CUR, emoji: SEL_EMOJI,
+  }));
+  
+  closeSheets();
+  toast('🎮 Геймпасс создан!');
+  setTimeout(() => { requestRefresh(); }, 1500);
+}
+
+// ════════════════════════════════════════
+// PROFILE
+// ════════════════════════════════════════
+async function refreshMe() {
+  const raw = await csGet('me');
+  if (raw) try { ME = JSON.parse(raw); updateBal(); } catch {}
+}
+
+function renderProfile() {
+  if (!ME) {
+    document.getElementById('prof-body').innerHTML = `
+      <div class="empty"><div class="bi">👤</div>
+      <p>Загрузка профиля…<br>Открой бота командой /start</p></div>`;
+    return;
+  }
+  const u = ME;
+  const init = (u.first_name?.[0]||u.username?.[0]||'?').toUpperCase();
+  const stBtns = [15,25,50,100].map(a => `
+    <div class="tbtn ts" onclick="topupStars(${a})">
+      <div class="am">⭐${a}</div>
+      <div class="cr">+${Math.floor(a*SR)}</div>
+    </div>`).join('');
+  const crBtns = [5,10,25,50].map(a => `
+    <div class="tbtn tc" onclick="topupCrypto(${a})">
+      <div class="am">$${a}</div>
+      <div class="cr">+$${+(a*CR).toFixed(2)}</div>
+    </div>`).join('');
+  
+  document.getElementById('prof-body').innerHTML = `
+    <div class="pcard">
+      <div class="pav">${init}</div>
+      <div>
+        <div class="pname">${esc(u.first_name||u.username)}</div>
+        <div class="phand">@${esc(u.username)} · #${u.tg_id}</div>
+      </div>
+    </div>
+    <div class="sgrid">
+      <div class="scard"><div class="sval g">⭐ ${u.balance_stars}</div><div class="slabel">Stars баланс</div></div>
+      <div class="scard"><div class="sval c">💎 ${(+u.balance_crypto).toFixed(2)}</div><div class="slabel">USDT баланс</div></div>
+      <div class="scard"><div class="sval gr">🎁 ${Math.floor(+u.received_total)}</div><div class="slabel">Получено</div></div>
+      <div class="scard"><div class="sval p">💸 ${Math.floor(+u.donated_total)}</div><div class="slabel">Задонатено</div></div>
+    </div>
+    <div class="sec">Пополнить ⭐ Stars</div>
+    <div class="tgrid">${stBtns}</div>
+    <div class="sec">Пополнить 💎 Crypto</div>
+    <div class="tgrid">${crBtns}</div>
+    <div class="sec">Вывод</div>
+    <button class="btn btn-s" onclick="openWD('stars')">⭐ Вывести Stars</button>
+    <button class="btn btn-c" onclick="openWD('crypto')">💎 Вывести USDT</button>
+  `;
+}
+
+function topupStars(amount) {
+  // Просим бота выслать инвойс на Stars
+  TG?.sendData(JSON.stringify({ action: 'topup_stars', amount }));
+  toast(`⭐ Запрашиваем счёт на ${amount} Stars…`);
+  closeSheets();
+  // Закрываем mini app — бот пришлёт инвойс в чат
+}
+
+function topupCrypto(amount) {
+  TG?.sendData(JSON.stringify({ action: 'topup_crypto', amount }));
+  toast(`💎 Создаём счёт на $${amount}…`);
+  closeSheets();
+}
+
+function openWD(currency) {
+  if (!ME) return;
+  const bal = currency === 'stars' ? ME.balance_stars : +ME.balance_crypto;
+  const min = currency === 'stars' ? MWS : MWC;
+  const sym = currency === 'stars' ? '⭐' : '💎';
+  document.getElementById('wd-title').textContent = `Вывод ${sym}`;
+  document.getElementById('wd-body').innerHTML = `
+    <div class="info-box">
+      <div>💰 Доступно: <strong>${bal} ${sym}</strong></div>
+      <div>📊 Минимум: <strong>${min} ${sym}</strong></div>
+    </div>
+    <div class="fgrp"><label class="flabel">Сумма</label>
+      <input type="number" id="wd-am" placeholder="${min}" min="${min}" max="${bal}"/>
+    </div>
+    ${currency==='crypto'?`<div class="fgrp"><label class="flabel">Кошелёк (TRC20/TON)</label>
+      <input type="text" id="wd-wl" placeholder="Адрес кошелька"/></div>`:''}
+    <button class="btn ${currency==='stars'?'btn-s':'btn-c'}" onclick="submitWD('${currency}')">
+      Отправить заявку
+    </button>`;
+  openSht('sht-wd');
+}
+
+function submitWD(currency) {
+  const amount = parseFloat(document.getElementById('wd-am')?.value || 0);
+  const wallet = document.getElementById('wd-wl')?.value?.trim() || '';
+  const min = currency === 'stars' ? MWS : MWC;
+  if (!amount || amount < min) { toast(`Минимум ${min}`); return; }
+  TG?.sendData(JSON.stringify({ action: 'withdraw', amount, currency, wallet }));
+  closeSheets();
+  toast('📋 Заявка отправлена! Обработаем в течение 24ч');
+  if (currency === 'stars') ME.balance_stars -= amount;
+  else ME.balance_crypto -= amount;
+  updateBal();
+  renderProfile();
+}
+
+// ════════════════════════════════════════
+// LEADERBOARD
+// ════════════════════════════════════════
+function renderLB() {
+  if (!LB) {
+    document.getElementById('lb-body').innerHTML = `
+      <div class="empty"><div class="bi">🏆</div><p>Загрузка топа…</p></div>`;
+    TG?.sendData(JSON.stringify({ action: 'get_leaderboard' }));
+    setTimeout(async () => {
+      const raw = await csGet('lb');
+      if (raw) try { LB = JSON.parse(raw); renderLB(); } catch {}
+    }, 2000);
+    return;
+  }
+  
+  const list  = LB_TAB === 'donors' ? LB.donors : LB.receivers;
+  const marks = ['r1','r2','r3'];
+  const icons = ['🥇','🥈','🥉'];
+  
+  document.getElementById('lb-body').innerHTML = `
+    <div class="lbtabs">
+      <div class="lbt${LB_TAB==='donors'?' on':''}" onclick="switchLB('donors')">💸 Донатеры</div>
+      <div class="lbt${LB_TAB==='receivers'?' on':''}" onclick="switchLB('receivers')">🎁 Получили</div>
+    </div>
+    ${!list?.length
+      ? `<div class="empty"><div class="bi">🏆</div><p>Пока пусто</p></div>`
+      : list.map((u,i) => `
+        <div class="lbi" onclick="scrollToUser(${u.tg_id})">
+          <span class="lbr ${marks[i]||'rn'}">${icons[i]||`#${i+1}`}</span>
+          <div class="lbav">${(u.first_name?.[0]||u.username?.[0]||'?').toUpperCase()}</div>
+          <div>
+            <div class="lbn">${esc(u.first_name||u.username)}</div>
+            <div class="lbh">@${esc(u.username)}</div>
+          </div>
+          <div class="lbsc">⭐ ${Math.floor(u.score)}</div>
+        </div>`).join('')
+    }`;
+}
+
+function switchLB(tab) { LB_TAB = tab; renderLB(); }
+
+// ════════════════════════════════════════
+// MY STAND
+// ════════════════════════════════════════
+function renderStand() {
+  if (!MY_GPS?.length) {
+    document.getElementById('stand-body').innerHTML = `
+      <div class="empty"><div class="bi">🎮</div>
+      <p>У тебя нет геймпассов.<br>Нажми <strong>＋</strong> чтобы создать!</p></div>`;
+    return;
+  }
+  document.getElementById('stand-body').innerHTML = MY_GPS.map(g => `
+    <div class="mgi">
+      <div class="mge">${g.emoji}</div>
+      <div class="mgi-info">
+        <div class="mgi-t">${esc(g.title)}</div>
+        <span class="mgi-p ${g.currency==='stars'?'s':'c'}">
+          ${g.currency==='stars'?'⭐':'💎'} ${g.price}
+        </span>
+      </div>
+      <div class="del-btn" onclick="deleteGP(${g.id})">🗑️</div>
+    </div>`).join('');
+}
+
+function deleteGP(id) {
+  if (!confirm('Удалить геймпасс?')) return;
+  TG?.sendData(JSON.stringify({ action: 'delete_gamepass', gamepass_id: id }));
+  MY_GPS = MY_GPS.filter(g => g.id !== id);
+  renderStand();
+  toast('🗑️ Удалено');
+  setTimeout(() => requestRefresh(), 1500);
+}
+
+// ════════════════════════════════════════
+// SEARCH
+// ════════════════════════════════════════
+let ST;
+document.getElementById('sinput').addEventListener('input', function() {
+  clearTimeout(ST);
+  const q = this.value.trim();
+  if (q.length < 2) { document.getElementById('srlist').classList.remove('on'); return; }
+  ST = setTimeout(() => doSearch(q), 450);
+});
+
+function doSearch(q) {
+  // Ищем в локальном кеше
+  const results = FEED
+    .filter(e => e.user.username?.toLowerCase().includes(q.toLowerCase().replace('@',''))
+               || String(e.user.tg_id).includes(q))
+    .slice(0, 5);
+  
+  const el = document.getElementById('srlist');
+  if (!results.length) { el.classList.remove('on'); return; }
+  el.innerHTML = results.map(e => {
+    const u = e.user;
+    return `<div class="sri" onclick="jumpToUser(${u.tg_id})">
+      <div class="sri-av">${(u.first_name?.[0]||u.username?.[0]||'?').toUpperCase()}</div>
+      <div>
+        <div class="sri-name">${esc(u.first_name||u.username)}</div>
+        <div class="sri-sub">@${esc(u.username)} · ${e.gamepasses.length} геймпасс</div>
+      </div>
+    </div>`;
+  }).join('');
+  el.classList.add('on');
+}
+
+function jumpToUser(uid) {
+  document.getElementById('srlist').classList.remove('on');
+  document.getElementById('sinput').value = '';
+  scrollToUser(uid);
+}
+
+function scrollToUser(uid) {
+  goTab('feed');
+  const slide = document.querySelector(`.slide[data-uid="${uid}"]`);
+  if (slide) slide.scrollIntoView({ behavior: 'smooth' });
+}
+
+function share(username) {
+  const botname = TG?.initDataUnsafe?.bot?.username || 'YourBot';
+  TG?.openTelegramLink(`https://t.me/${botname}?startapp=u_${username}`);
+}
+
+// ════════════════════════════════════════
+// TABS & SHEETS & NAV
+// ════════════════════════════════════════
+function goTab(tab) {
+  ['profile','lb','stand'].forEach(s => {
+    document.getElementById(`sc-${s}`)?.classList.toggle('on', tab === s);
+  });
+  ['feed','lb','stand','profile'].forEach(t => {
+    document.getElementById(`n-${t}`)?.classList.toggle('on', tab === t);
+  });
+  if (tab === 'profile') renderProfile();
+  if (tab === 'lb')      renderLB();
+  if (tab === 'stand')   renderStand();
+}
+
+function openSht(id) {
+  document.getElementById(id).classList.add('on');
+  document.getElementById('ovl').classList.add('on');
+}
+function closeSheets() {
+  document.querySelectorAll('.sht').forEach(s => s.classList.remove('on'));
+  document.getElementById('ovl').classList.remove('on');
+}
+
+// ════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════
+let TT;
+function toast(msg, ms = 2800) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(TT);
+  TT = setTimeout(() => el.classList.remove('on'), ms);
+}
+
+// ════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Закрывать поиск при клике вне
+document.addEventListener('click', e => {
+  if (!e.target.closest('#srlist') && !e.target.closest('#sinput'))
+    document.getElementById('srlist').classList.remove('on');
+});
+
+// ════════════════════════════════════════
+// PUSH LISTENER — перехватываем сообщения от бота
+// Бот шлёт "PUSH:{json}" — мы обновляем стейт
+// ════════════════════════════════════════
+TG?.onEvent('message', handlePush);
+
+// Также перехватываем через MutationObserver на новые сообщения
+// (Telegram иногда инжектит их в DOM)
+function handlePush(event) {
+  try {
+    const txt = typeof event === 'string' ? event : event?.data || '';
+    if (!txt.startsWith('PUSH:')) return;
+    const parsed = JSON.parse(txt.slice(5));
+    applyPush(parsed);
+  } catch(e) {}
+}
+
+function applyPush(d) {
+  if (!d) return;
+  if (d.me)     { ME = d.me; updateBal(); }
+  if (d.feed)   { FEED = d.feed; renderFeed(true); }
+  if (d.my_gps) { MY_GPS = d.my_gps; }
+  if (d.lb)     { LB = d.lb; }
+  
+  // Перерисовываем активный экран
+  const sc = ['profile','lb','stand'].find(s =>
+    document.getElementById(`sc-${s}`)?.classList.contains('on')
+  );
+  if (sc === 'profile') renderProfile();
+  if (sc === 'lb') renderLB();
+  if (sc === 'stand') renderStand();
+}
+
+// Слушаем window message (некоторые версии TG Web)
+window.addEventListener('message', e => {
+  try { handlePush(e.data); } catch {}
+});
+
+// ════════════════════════════════════════
+// START
+// ════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
